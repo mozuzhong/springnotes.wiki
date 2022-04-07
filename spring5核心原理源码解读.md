@@ -1,3 +1,7 @@
+环境准备# 
+
+
+
 1、Dispatcherservlet对象
 （1）servlet标准规范能够让web容器初始化过程中调用到HttpServlet对象的init方法
 public void init(ServletConfig config) throws ServletException
