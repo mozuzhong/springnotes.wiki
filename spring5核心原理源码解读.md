@@ -1,4 +1,4 @@
-前言
+# 前言
 写这篇文章主要是为了记录阅读《spring5核心原理与30个类手写实战》的笔记，因为内容比较多，容易忘记，同时也是为了方便分享。
 spring5简介
 spring是什么
@@ -366,14 +366,11 @@ public class GPMethodInvocation implements GPJoinPoint {
     private Map<String, Object> userAttributes;
 }
 GPMethodInvocation对象执行
-找到第一个拦截器（一般是before），执行调用，本书为了整个链路顺利进行，每个拦截器内部持有GPMethodInvocation对象的引用，这是一种双向引用。
-调用before拦截器的invoke方法，before拦截器的invoke方法先调用了自己的逻辑（其实主要是aop对象的切面before方法），然后调用了GPMethodInvocation对象的process进行链路下一个拦截器的调用。
-下一个链路就是after，after的invoke方法先调用下一个链路的处理。
-此时来到了异常拦截器，其invoke方法内做了异常保护，try内部的逻辑还是调用下一级链路。
-此时拦截器内容已经为空，就调用了被代理对象的业务逻辑。
-之后就是一路返回，到after拦截器那，继续往下调用切面对象的after方法逻辑。
-
-这里提一点，因为服务中自动注入的Service是用其接口声明的，在反射调用时，用接口的Method、实例调用是能够调用成功的。
+因为每个拦截器内部都记录着切面类实例和其方法，就差方法参数就可以调用了，所以链路管理对象的作用主要是两个
+控制链路顺利执行
+本书的代码用了个双向引用，GPMethodInvocation内部记录着拦截器列表，而在调用拦截器钩子方法时，又把自身引用传递给了拦截器的钩子方法，所以每个拦截器在执行过程当中，可以控制着执行链路。
+给方法调用传递参数
+再说方法参数，因为整个GPMethodInvocation对象都传递给了钩子方法，GPMethodInvocation对象内部又记录着所有信息，所以拿到一些参数是不难的。切面类的方法可以利用这些参数做一些事情。
 
 JDBC
 
